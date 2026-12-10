@@ -26,6 +26,13 @@ Los permisos se validan en el servidor (`backend/permisos.py`), no solo en el fr
   - api.js: dirección de la API y función pedir (agrega el token)
 - pruebas/: pruebas automáticas de roles (25) y controles de seguridad (31).
 
+## Clonar el repositorio
+
+```
+git clone https://github.com/KyleR-08/lumio-integrador
+cd lumio-integrador
+```
+
 ## Correr el backend
 
 Copiar `.env` a `backend/.env` (no se sube a GitHub). Desde la carpeta backend:
@@ -37,7 +44,7 @@ pip install -r requirements.txt
 uvicorn main:app --reload
 ```
 
-En el primer arranque crea el usuario `admin@lumio.app`. Su contraseña inicial sale de la variable `LUMIO_ADMIN_CLAVE`; cámbiala desde el panel de usuarios.
+En el primer arranque crea el usuario `admin@lumio.app`. Su contraseña inicial sale de la variable `LUMIO_ADMIN_CLAVE`; si está vacía, se genera una al azar y se muestra una sola vez en la terminal. Cámbiala desde el panel de usuarios.
 
 ## Correr el frontend
 
