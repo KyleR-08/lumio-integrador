@@ -1,4 +1,4 @@
-import os
+import os,secrets
 from sqlmodel import SQLModel,Session,create_engine,select
 from models import Categoria,Usuario
 from auth import hash_contrasena
@@ -16,7 +16,11 @@ def create_db():
             session.add(Categoria(nombre="Viajes",descripcion="Paisajes y lugares"))
             session.add(Categoria(nombre="Arquitectura",descripcion="Edificios y espacios"))
         if not session.exec(select(Usuario)).first():
-            session.add(Usuario(nombre="Administrador Lumio",correo="admin@lumio.app",contrasena=hash_contrasena(os.getenv("LUMIO_ADMIN_CLAVE","Uide.asu.123")),rol="Administrador",estado="Activo"))
+            clave=os.getenv("LUMIO_ADMIN_CLAVE")
+            if not clave:
+                clave=secrets.token_urlsafe(12)
+                print("Clave inicial de admin@lumio.app (solo se muestra esta vez): "+clave,flush=True)
+            session.add(Usuario(nombre="Administrador Lumio",correo="admin@lumio.app",contrasena=hash_contrasena(clave),rol="Administrador",estado="Activo"))
         session.commit()
 
 def get_session():
