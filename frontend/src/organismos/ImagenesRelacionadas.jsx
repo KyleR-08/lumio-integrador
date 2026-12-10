@@ -6,14 +6,20 @@ function ImagenesRelacionadas({ imagen, alAbrir, idsGuardados, alGuardar }) {
     const [relacionadas, setRelacionadas] = useState([]);
 
     useEffect(() => {
+        let vigente = true;
         pedir("/api/imagenes/?categoria_id=" + imagen.categoria_id)
             .then((respuesta) => respuesta.json())
             .then((lista) => {
-                if (Array.isArray(lista)) {
+                if (vigente && Array.isArray(lista)) {
                     setRelacionadas(lista.filter((item) => item.id !== imagen.id).slice(0, 4));
                 }
             })
-            .catch(() => setRelacionadas([]));
+            .catch(() => {
+                if (vigente) setRelacionadas([]);
+            });
+        return () => {
+            vigente = false;
+        };
     }, [imagen]);
 
     if (relacionadas.length === 0) {

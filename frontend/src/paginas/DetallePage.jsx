@@ -10,19 +10,33 @@ function DetallePage({ imagenId, usuario, alAbrir, alEliminar, idsGuardados, alG
     const [error, setError] = useState("");
 
     useEffect(() => {
+        let vigente = true;
+        setImagen(null);
+        setError("");
+        window.scrollTo(0, 0);
         pedir("/api/imagenes/" + imagenId)
             .then((respuesta) => respuesta.json())
             .then((datos) => {
+                if (!vigente) return;
                 if (datos.detail) {
-                    setImagen(null);
                     setError("Imagen no encontrada");
                 } else {
                     setImagen(datos);
-                    setError("");
                 }
             })
-            .catch(() => setError("No se pudo conectar con la API"));
+            .catch(() => {
+                if (vigente) setError("No se pudo conectar con la API");
+            });
+        return () => {
+            vigente = false;
+        };
     }, [imagenId]);
+
+    useEffect(() => {
+        if (imagen) {
+            document.title = "Lumio · " + imagen.titulo;
+        }
+    }, [imagen]);
 
     function eliminar() {
         pedir("/api/imagenes/" + imagenId, { method: "DELETE" })

@@ -94,7 +94,6 @@ function App() {
     function abrirDetalle(id) {
         setImagenId(id);
         setPagina("detalle");
-        window.scrollTo(0, 0);
     }
 
     if (!usuario) {
