@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import TarjetaImagen from "../moleculas/TarjetaImagen.jsx";
 import { pedir } from "../api.js";
 
-function ImagenesRelacionadas({ imagen, alAbrir }) {
+function ImagenesRelacionadas({ imagen, alAbrir, idsGuardados, alGuardar }) {
     const [relacionadas, setRelacionadas] = useState([]);
 
     useEffect(() => {
@@ -25,7 +25,13 @@ function ImagenesRelacionadas({ imagen, alAbrir }) {
             <h2 className="mt-10 mb-4 text-xl font-bold">Más de {imagen.categoria_nombre}</h2>
             <ul className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 {relacionadas.map((item) => (
-                    <TarjetaImagen key={item.id} imagen={item} alAbrir={alAbrir} />
+                    <TarjetaImagen
+                        key={item.id}
+                        imagen={item}
+                        alAbrir={alAbrir}
+                        guardada={idsGuardados ? idsGuardados.includes(item.id) : false}
+                        alGuardar={alGuardar}
+                    />
                 ))}
             </ul>
         </section>

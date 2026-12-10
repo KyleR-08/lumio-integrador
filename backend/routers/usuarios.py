@@ -1,7 +1,7 @@
 from fastapi import APIRouter,Depends,HTTPException,Request,status
 from sqlmodel import Session,select
 from db import get_session
-from models import Usuario,Imagen
+from models import Usuario,Imagen,Guardado
 from auth import login,hash_contrasena,validar_contrasena,crear_token
 from auditoria import registrar
 from permisos import usuario_actual,requiere_admin,denegar,ip_de,ROLES_VALIDOS
@@ -92,6 +92,8 @@ def delete_usuario(usuario_id:int,request:Request,admin:Usuario=Depends(requiere
     imagen=session.exec(select(Imagen).where(Imagen.usuario_id==usuario_id)).first()
     if imagen:
         raise HTTPException(status_code=400,detail="El usuario tiene imágenes y no se puede eliminar")
+    for guardado in session.exec(select(Guardado).where(Guardado.usuario_id==usuario_id)).all():
+        session.delete(guardado)
     session.delete(usuario)
     session.commit()
     registrar(session,"USUARIO_ELIMINADO","EXITO",correo=admin.correo,usuario_id=admin.id,recurso="usuario:"+str(usuario_id),ip=ip_de(request))

@@ -10,7 +10,7 @@ Lumio es una galería de imágenes con frontend en React y Tailwind (Vite) publi
 
 | Rol | Qué puede hacer | Equivalente IAM |
 |---|---|---|
-| Usuario | Explorar, registrar sus imágenes, editar su perfil. Es el rol de quien se registra desde el login. | |
+| Usuario | Explorar, registrar sus imágenes, guardar imágenes de otros (Guardados en el perfil), editar su perfil. Es el rol de quien se registra desde el login. | |
 | Editor | Lo del Usuario, más gestionar categorías y modificar o eliminar cualquier imagen. | S3-Admin |
 | Administrador | Lo del Editor, más gestionar usuarios (rol, estado, contraseña, eliminar) y ver la auditoría. | IAM-Admin |
 | Auditor | Explorar y ver la auditoría. Solo lectura, no sube imágenes. | Audit-Admin |
@@ -19,12 +19,12 @@ Los permisos se validan en el servidor (`backend/permisos.py`), no solo en el fr
 
 ## Estructura
 
-- backend/: API FastAPI. `routers/` (usuarios, categorías, imágenes, auditoría), `auth.py` (hash scrypt, token, bloqueo por intentos), `permisos.py` (roles), `storage.py` (S3), `auditoria.py`.
+- backend/: API FastAPI. `routers/` (usuarios, categorías, imágenes, guardados, auditoría), `auth.py` (hash scrypt, token, bloqueo por intentos), `permisos.py` (roles), `storage.py` (S3), `auditoria.py`.
 - frontend/src: atomic design
   - atomos, moleculas, organismos, paginas
   - roles.js: enlaces y página inicial por rol
   - api.js: dirección de la API y función pedir (agrega el token)
-- pruebas/: pruebas automáticas de roles (15) y controles de seguridad (31).
+- pruebas/: pruebas automáticas de roles (25) y controles de seguridad (31).
 
 ## Correr el backend
 
@@ -74,6 +74,7 @@ Solo se publica `dist` (HTML, CSS y JS ya compilados); `src` y `node_modules` no
 - Galería con filtro por categoría y buscador por título (espera 400 ms al escribir).
 - Registro de imágenes validado (JPG, PNG o WEBP, máximo 10 MB; el servidor revisa los bytes reales del archivo).
 - Detalle con imágenes relacionadas.
+- Guardados estilo Pinterest: botón de marcador en cada imagen y en el detalle; el perfil tiene las pestañas "Mis publicaciones" y "Guardados". El Auditor no guarda (solo lectura).
 - Paneles por rol: usuarios, contenido y auditoría.
 - Estados de carga, error y vacío en galería y tablas.
 - Mostrar u ocultar contraseña.

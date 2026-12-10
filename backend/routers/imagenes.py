@@ -2,7 +2,7 @@ from typing import Optional
 from fastapi import APIRouter,Depends,HTTPException,Request,status,UploadFile,File,Form
 from sqlmodel import Session,select
 from db import get_session
-from models import Imagen,Categoria,Usuario
+from models import Imagen,Categoria,Usuario,Guardado
 from storage import guardar_archivo,borrar_archivo
 from auditoria import registrar
 from permisos import usuario_actual,denegar,ip_de
@@ -95,6 +95,8 @@ def delete_imagen(imagen_id:int,request:Request,actual:Usuario=Depends(usuario_a
         denegar(session,request,actual,"Intento de eliminar la imagen "+str(imagen_id)+" de otro usuario")
     nombre=imagen.nombre_archivo
     borrar_archivo(nombre)
+    for guardado in session.exec(select(Guardado).where(Guardado.imagen_id==imagen_id)).all():
+        session.delete(guardado)
     session.delete(imagen)
     session.commit()
     registrar(session,"IMAGEN_ELIMINADA","EXITO",correo=actual.correo,usuario_id=actual.id,recurso="imagen:"+str(imagen_id),ip=ip_de(request),detalle=nombre)

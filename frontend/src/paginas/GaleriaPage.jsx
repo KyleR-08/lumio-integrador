@@ -4,7 +4,7 @@ import FiltroCategorias from "../organismos/FiltroCategorias.jsx";
 import Galeria from "../organismos/Galeria.jsx";
 import useConsulta from "../hooks/useConsulta.js";
 
-function GaleriaPage({ alAbrir }) {
+function GaleriaPage({ alAbrir, idsGuardados, alGuardar }) {
     const [categoriaActual, setCategoriaActual] = useState("");
     const [texto, setTexto] = useState("");
     const [busqueda, setBusqueda] = useState("");
@@ -45,7 +45,14 @@ function GaleriaPage({ alAbrir }) {
                 categoriaActual={categoriaActual}
                 alElegir={elegirCategoria}
             />
-            <Galeria imagenes={imagenes} cargando={cargando} error={error} alAbrir={alAbrir} />
+            <Galeria
+                imagenes={imagenes}
+                cargando={cargando}
+                error={error}
+                alAbrir={alAbrir}
+                idsGuardados={idsGuardados}
+                alGuardar={alGuardar}
+            />
         </main>
     );
 }

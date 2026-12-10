@@ -53,5 +53,33 @@ with TestClient(main.app) as cliente:
     respuesta=cliente.patch("/api/usuarios/"+str(cliente.get("/api/usuarios/",headers=administrador).json()[-1]["id"]),json={"rol":"Auditor"},headers=editor)
     comprobar("R7 editor cambia el rol de un usuario -> 403",respuesta.status_code==403,str(respuesta.status_code))
 
+    from sqlmodel import Session
+    import db
+    from models import Imagen
+    with Session(db.engine) as sesion:
+        sesion.add(Imagen(titulo="Prueba guardados",nombre_archivo="arte/guardados.png",url="https://x/g.png",descripcion="",categoria_id=1,usuario_id=1))
+        sesion.commit()
+    imagen_id=cliente.get("/api/imagenes/",headers=cliente_sesion).json()[0]["id"]
+
+    respuesta=cliente.post("/api/guardados/"+str(imagen_id),headers=cliente_sesion)
+    comprobar("R8 usuario guarda una imagen -> 204",respuesta.status_code==204,str(respuesta.status_code))
+    cliente.post("/api/guardados/"+str(imagen_id),headers=cliente_sesion)
+    guardadas=cliente.get("/api/guardados/",headers=cliente_sesion).json()
+    comprobar("R8b la imagen aparece en sus guardados",[g["id"] for g in guardadas]==[imagen_id],str(len(guardadas)))
+    comprobar("R8c guardar dos veces no duplica",len(guardadas)==1,str(len(guardadas)))
+    comprobar("R8d otro usuario no ve los guardados del cliente",cliente.get("/api/guardados/",headers=editor).json()==[])
+
+    comprobar("R9 auditor guarda una imagen -> 403 (solo lectura)",cliente.post("/api/guardados/"+str(imagen_id),headers=auditor).status_code==403)
+    comprobar("R9b auditor lista sus guardados -> 200 y vacio",cliente.get("/api/guardados/",headers=auditor).json()==[])
+    comprobar("R10 guardar una imagen que no existe -> 404",cliente.post("/api/guardados/9999",headers=cliente_sesion).status_code==404)
+    comprobar("R10b guardados sin sesion -> 401",cliente.get("/api/guardados/").status_code==401)
+
+    respuesta=cliente.delete("/api/guardados/"+str(imagen_id),headers=cliente_sesion)
+    comprobar("R11 usuario quita la imagen guardada -> 204 y la lista queda vacia",respuesta.status_code==204 and cliente.get("/api/guardados/",headers=cliente_sesion).json()==[])
+
+    cliente.post("/api/guardados/"+str(imagen_id),headers=cliente_sesion)
+    cliente.delete("/api/imagenes/"+str(imagen_id),headers=editor)
+    comprobar("R12 al eliminar la imagen desaparece de los guardados",cliente.get("/api/guardados/",headers=cliente_sesion).json()==[])
+
 print("\nRESULTADO: %d/%d comprobaciones correctas"%(sum(resultados),len(resultados)))
 sys.exit(0 if all(resultados) else 1)

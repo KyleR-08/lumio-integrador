@@ -1,10 +1,11 @@
 import FotoImagen from "../atomos/FotoImagen.jsx";
 import MetaTexto from "../atomos/MetaTexto.jsx";
 import Boton from "../atomos/Boton.jsx";
+import BotonGuardar from "../atomos/BotonGuardar.jsx";
 import AutorImagen from "../moleculas/AutorImagen.jsx";
 import { iniciales } from "../api.js";
 
-function DetalleImagen({ imagen, puedeEliminar, alEliminar }) {
+function DetalleImagen({ imagen, puedeEliminar, alEliminar, guardada, alGuardar }) {
     const fecha = new Date(imagen.fecha_registro).toLocaleDateString("es-EC", {
         day: "numeric",
         month: "long",
@@ -24,6 +25,9 @@ function DetalleImagen({ imagen, puedeEliminar, alEliminar }) {
                     fecha={fecha}
                 />
                 <div className="flex flex-wrap gap-3">
+                    {alGuardar && (
+                        <BotonGuardar guardada={guardada} alClick={() => alGuardar(imagen.id)} conTexto />
+                    )}
                     <a
                         href={imagen.url}
                         target="_blank"

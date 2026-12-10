@@ -5,7 +5,7 @@ import MensajeEstado from "../atomos/MensajeEstado.jsx";
 import { pedir } from "../api.js";
 import { puedeEliminarCualquierImagen } from "../roles.js";
 
-function DetallePage({ imagenId, usuario, alAbrir, alEliminar }) {
+function DetallePage({ imagenId, usuario, alAbrir, alEliminar, idsGuardados, alGuardar }) {
     const [imagen, setImagen] = useState(null);
     const [error, setError] = useState("");
 
@@ -46,8 +46,15 @@ function DetallePage({ imagenId, usuario, alAbrir, alEliminar }) {
                         imagen={imagen}
                         puedeEliminar={puedeEliminarCualquierImagen(usuario) || usuario.id === imagen.usuario_id}
                         alEliminar={eliminar}
+                        guardada={idsGuardados ? idsGuardados.includes(imagen.id) : false}
+                        alGuardar={alGuardar}
                     />
-                    <ImagenesRelacionadas imagen={imagen} alAbrir={alAbrir} />
+                    <ImagenesRelacionadas
+                        imagen={imagen}
+                        alAbrir={alAbrir}
+                        idsGuardados={idsGuardados}
+                        alGuardar={alGuardar}
+                    />
                 </>
             )}
         </main>

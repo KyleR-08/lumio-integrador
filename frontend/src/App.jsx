@@ -11,6 +11,7 @@ import PanelAdministradorPage from "./paginas/PanelAdministradorPage.jsx";
 import PanelEditorPage from "./paginas/PanelEditorPage.jsx";
 import PanelAuditorPage from "./paginas/PanelAuditorPage.jsx";
 import { configuracionDelUsuario } from "./roles.js";
+import useGuardados from "./hooks/useGuardados.js";
 
 const paginasSinEnlace = ["detalle", "perfil"];
 
@@ -28,6 +29,8 @@ function App() {
     const [usuario, setUsuario] = useState(JSON.parse(localStorage.getItem("usuario")));
     const [pagina, setPagina] = useState(usuario ? configuracionDelUsuario(usuario).paginaInicial : "galeria");
     const [imagenId, setImagenId] = useState(null);
+    const { idsGuardados, alternarGuardado, puedeGuardar } = useGuardados(usuario);
+    const alGuardar = puedeGuardar ? alternarGuardado : undefined;
 
     useEffect(() => {
         const titulo = usuario ? titulosDePagina[pagina] : "Ingresar";
@@ -62,7 +65,7 @@ function App() {
     return (
         <>
             <Header usuario={usuario} pagina={paginaVisible} alIr={setPagina} />
-            {paginaVisible === "galeria" && <GaleriaPage alAbrir={abrirDetalle} />}
+            {paginaVisible === "galeria" && <GaleriaPage alAbrir={abrirDetalle} idsGuardados={idsGuardados} alGuardar={alGuardar} />}
             {paginaVisible === "registro" && (
                 <RegistroPage usuario={usuario} alTerminar={() => setPagina("galeria")} />
             )}
@@ -72,9 +75,19 @@ function App() {
                     usuario={usuario}
                     alAbrir={abrirDetalle}
                     alEliminar={() => setPagina(configuracion.paginaInicial)}
+                    idsGuardados={idsGuardados}
+                    alGuardar={alGuardar}
                 />
             )}
-            {paginaVisible === "perfil" && <PerfilPage usuario={usuario} alSalir={salir} />}
+            {paginaVisible === "perfil" && (
+                <PerfilPage
+                    usuario={usuario}
+                    alSalir={salir}
+                    alAbrir={abrirDetalle}
+                    idsGuardados={idsGuardados}
+                    alGuardar={alGuardar}
+                />
+            )}
             {paginaVisible === "panelAdministrador" && <PanelAdministradorPage usuario={usuario} />}
             {paginaVisible === "panelEditor" && <PanelEditorPage alVerImagen={abrirDetalle} />}
             {paginaVisible === "panelAuditor" && <PanelAuditorPage />}

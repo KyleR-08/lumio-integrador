@@ -29,6 +29,11 @@ class Imagen(SQLModel,table=True):
     categoria:Optional[Categoria]=Relationship(back_populates="imagenes")
     usuario:Optional[Usuario]=Relationship(back_populates="imagenes")
 
+class Guardado(SQLModel,table=True):
+    id:Optional[int]=Field(default=None,primary_key=True)
+    usuario_id:int=Field(foreign_key="usuario.id",index=True)
+    imagen_id:int=Field(foreign_key="imagen.id",index=True)
+    fecha_guardado:datetime=Field(default_factory=lambda:datetime.now(timezone.utc))
 
 class EventoAuditoria(SQLModel,table=True):
     id:Optional[int]=Field(default=None,primary_key=True)

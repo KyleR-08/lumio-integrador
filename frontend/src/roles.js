@@ -47,3 +47,7 @@ export function configuracionDelUsuario(usuario) {
 export function puedeEliminarCualquierImagen(usuario) {
     return usuario.rol === "Administrador" || usuario.rol === "Editor";
 }
+
+export function puedeGuardarImagenes(usuario) {
+    return usuario.rol !== "Auditor";
+}
