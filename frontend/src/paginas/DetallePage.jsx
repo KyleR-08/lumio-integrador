@@ -1,0 +1,57 @@
+import { useState, useEffect } from "react";
+import DetalleImagen from "../organismos/DetalleImagen.jsx";
+import ImagenesRelacionadas from "../organismos/ImagenesRelacionadas.jsx";
+import MensajeEstado from "../atomos/MensajeEstado.jsx";
+import { pedir } from "../api.js";
+import { puedeEliminarCualquierImagen } from "../roles.js";
+
+function DetallePage({ imagenId, usuario, alAbrir, alEliminar }) {
+    const [imagen, setImagen] = useState(null);
+    const [error, setError] = useState("");
+
+    useEffect(() => {
+        pedir("/api/imagenes/" + imagenId)
+            .then((respuesta) => respuesta.json())
+            .then((datos) => {
+                if (datos.detail) {
+                    setImagen(null);
+                    setError("Imagen no encontrada");
+                } else {
+                    setImagen(datos);
+                    setError("");
+                }
+            })
+            .catch(() => setError("No se pudo conectar con la API"));
+    }, [imagenId]);
+
+    function eliminar() {
+        pedir("/api/imagenes/" + imagenId, { method: "DELETE" })
+            .then((respuesta) => {
+                if (respuesta.ok) {
+                    alEliminar();
+                } else {
+                    setError("No tienes permiso para eliminar esta imagen");
+                }
+            })
+            .catch(() => setError("No se pudo conectar con la API"));
+    }
+
+    return (
+        <main className="max-w-6xl mx-auto px-4 pt-6 pb-24">
+            {error && <MensajeEstado texto={error} error />}
+            {!imagen && !error && <MensajeEstado texto="Cargando imagen..." />}
+            {imagen && (
+                <>
+                    <DetalleImagen
+                        imagen={imagen}
+                        puedeEliminar={puedeEliminarCualquierImagen(usuario) || usuario.id === imagen.usuario_id}
+                        alEliminar={eliminar}
+                    />
+                    <ImagenesRelacionadas imagen={imagen} alAbrir={alAbrir} />
+                </>
+            )}
+        </main>
+    );
+}
+
+export default DetallePage;

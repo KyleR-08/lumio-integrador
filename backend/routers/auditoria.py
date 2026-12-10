@@ -4,7 +4,7 @@ from fastapi import APIRouter,Depends
 from sqlmodel import Session,SQLModel,select
 from db import get_session
 from models import EventoAuditoria,Usuario
-from permisos import requiere_admin
+from permisos import requiere_auditoria
 
 router=APIRouter(prefix="/auditoria",tags=["auditoria"])
 
@@ -20,7 +20,7 @@ class EventoLeer(SQLModel):
     detalle:str
 
 @router.get("/",response_model=list[EventoLeer])
-def get_eventos(accion:Optional[str]=None,resultado:Optional[str]=None,limite:int=100,admin:Usuario=Depends(requiere_admin),session:Session=Depends(get_session)):
+def get_eventos(accion:Optional[str]=None,resultado:Optional[str]=None,limite:int=100,actual:Usuario=Depends(requiere_auditoria),session:Session=Depends(get_session)):
     statement=select(EventoAuditoria).order_by(EventoAuditoria.id.desc()).limit(min(limite,500))
     if accion:
         statement=statement.where(EventoAuditoria.accion==accion)

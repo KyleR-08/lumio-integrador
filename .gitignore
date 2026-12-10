@@ -1,5 +1,7 @@
 venv/
 __pycache__/
 lumio.db
-.env
 lumio.db-journal
+.env
+node_modules/
+dist/

@@ -25,7 +25,7 @@ def armar(imagen:Imagen):
     )
 
 def puede_modificar(actual:Usuario,imagen:Imagen):
-    return actual.rol=="Administrador" or imagen.usuario_id==actual.id
+    return actual.rol in ("Administrador","Editor") or imagen.usuario_id==actual.id
 
 @router.get("/",response_model=list[ImagenLeer])
 def get_imagenes(categoria_id:Optional[int]=None,usuario_id:Optional[int]=None,buscar:str="",actual:Usuario=Depends(usuario_actual),session:Session=Depends(get_session)):
@@ -48,6 +48,8 @@ def get_imagen(imagen_id:int,actual:Usuario=Depends(usuario_actual),session:Sess
 
 @router.post("/",response_model=ImagenLeer,status_code=status.HTTP_201_CREATED)
 def create_imagen(request:Request,archivo:UploadFile=File(...),titulo:str=Form(...),descripcion:str=Form(""),categoria_id:int=Form(...),usuario_id:Optional[int]=Form(None),actual:Usuario=Depends(usuario_actual),session:Session=Depends(get_session)):
+    if actual.rol=="Auditor":
+        denegar(session,request,actual,"El rol Auditor es de solo lectura y no puede subir imágenes")
     # el responsable es siempre el usuario de la sesión; el usuario_id del formulario no se usa para decidir
     if usuario_id is not None and usuario_id!=actual.id and actual.rol!="Administrador":
         denegar(session,request,actual,"Intento de registrar una imagen a nombre de otro usuario")

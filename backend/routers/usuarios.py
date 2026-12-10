@@ -4,7 +4,7 @@ from db import get_session
 from models import Usuario,Imagen
 from auth import login,hash_contrasena,validar_contrasena,crear_token
 from auditoria import registrar
-from permisos import usuario_actual,requiere_admin,denegar,ip_de
+from permisos import usuario_actual,requiere_admin,denegar,ip_de,ROLES_VALIDOS
 from schemas.usuario import UsuarioCrear,UsuarioActualizar,UsuarioLogin,UsuarioLeer,UsuarioRegistro,UsuarioSesion
 
 router=APIRouter(prefix="/usuarios",tags=["usuarios"])
@@ -44,6 +44,8 @@ def get_usuario(usuario_id:int,request:Request,actual:Usuario=Depends(usuario_ac
 @router.post("/",response_model=UsuarioLeer,status_code=status.HTTP_201_CREATED)
 def create_usuario(data:UsuarioCrear,request:Request,admin:Usuario=Depends(requiere_admin),session:Session=Depends(get_session)):
     validar_contrasena(data.contrasena)
+    if data.rol not in ROLES_VALIDOS:
+        raise HTTPException(status_code=400,detail="Rol no válido")
     existe=session.exec(select(Usuario).where(Usuario.correo==data.correo)).first()
     if existe:
         raise HTTPException(status_code=400,detail="El correo ya está registrado")
@@ -67,6 +69,8 @@ def update_usuario(usuario_id:int,data:UsuarioActualizar,request:Request,actual:
     usuario=session.get(Usuario,usuario_id)
     if not usuario:
         raise HTTPException(status_code=404,detail="Usuario no encontrado")
+    if "rol" in datos and datos["rol"] not in ROLES_VALIDOS:
+        raise HTTPException(status_code=400,detail="Rol no válido")
     rol_anterior=usuario.rol
     if "contrasena" in datos:
         validar_contrasena(datos["contrasena"])

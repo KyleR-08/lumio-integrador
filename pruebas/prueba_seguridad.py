@@ -1,6 +1,6 @@
-# Pruebas automáticas de los controles de la Fase 3. Usan una base de datos temporal (no tocan lumio.db) y no llaman a S3.
-# Uso (desde la carpeta LumioAvance3, con el entorno virtual activo): python pruebas/prueba_fase3.py
-import os,sys,tempfile,time,json,hashlib,base64
+# Pruebas automáticas de los controles de seguridad de Lumio. Usan una base de datos temporal (no tocan lumio.db) y no llaman a S3.
+# Uso (desde la carpeta backend, con el entorno virtual activo): python ../pruebas/prueba_seguridad.py
+import hashlib,json,os,sys,tempfile,time
 base=os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","backend")
 tmp=tempfile.mkdtemp()
 os.environ["LUMIO_DB"]=os.path.join(tmp,"prueba.db")
@@ -26,7 +26,7 @@ with TestClient(main.app) as c:
         return r
     r=c.get("/api/imagenes/"); t("T1 GET /imagenes sin token -> 401",r.status_code==401,str(r.status_code))
     r=c.get("/api/usuarios/"); t("T1b GET /usuarios sin token -> 401",r.status_code==401,str(r.status_code))
-    r=login("admin@lumio.app","admin123")
+    r=login("admin@lumio.app","Uide.asu.123")
     t("T2 login admin -> 200 con token",r.status_code==200 and "token" in r.json(),str(r.status_code))
     with Session(engine) as s:
         h=s.exec(select(Usuario).where(Usuario.correo=="admin@lumio.app")).first().contrasena
@@ -38,7 +38,7 @@ with TestClient(main.app) as c:
         h2=s.exec(select(Usuario).where(Usuario.correo=="antiguo@lumio.app")).first().contrasena
     t("T3 usuario con SHA-256 entra y su hash se migra a scrypt",r.status_code==200 and h2.startswith("scrypt$"),h2[:12])
     codigos=[login("admin@lumio.app","mala"+str(i)).status_code for i in range(5)]
-    r6=login("admin@lumio.app","admin123")
+    r6=login("admin@lumio.app","Uide.asu.123")
     t("T4 5 fallos -> 401 y el 6.o intento (aun con clave correcta) -> 429",codigos==[401]*5 and r6.status_code==429,str(codigos)+" luego "+str(r6.status_code))
     a=login("noexiste@lumio.app","x").json()["detail"]; b=login("antiguo@lumio.app","incorrecta").json()["detail"]
     t("T4b mismo mensaje para correo inexistente y clave incorrecta",a==b,a)
@@ -49,7 +49,7 @@ with TestClient(main.app) as c:
     r=c.post("/api/usuarios/registro",json={"nombre":"Ana Prueba","correo":"ana@lumio.app","contrasena":"claveSegura1"}); t("T5b registro valido -> 201 con rol Usuario",r.status_code==201 and r.json()["rol"]=="Usuario",str(r.status_code))
     r=c.post("/api/usuarios/registro",json={"nombre":"Ana 2","correo":"ana@lumio.app","contrasena":"claveSegura1"}); t("T5c correo repetido -> mensaje generico",r.status_code==400 and "registrado" not in r.json()["detail"],r.json()["detail"])
     r=login("ana@lumio.app","claveSegura1"); ana={"Authorization":"Bearer "+r.json()["token"]}; ana_id=r.json()["id"]; tok=r.json()["token"]
-    adm={"Authorization":"Bearer "+login("admin@lumio.app","admin123").json()["token"]}
+    adm={"Authorization":"Bearer "+login("admin@lumio.app","Uide.asu.123").json()["token"]}
     r=c.get("/api/usuarios/",headers=ana); t("T6 usuario normal GET /usuarios -> 403",r.status_code==403,str(r.status_code))
     r=c.get("/api/usuarios/",headers=adm); t("T6b administrador GET /usuarios -> 200",r.status_code==200,str(len(r.json()))+" usuarios")
     r=c.patch("/api/usuarios/"+str(ana_id),json={"rol":"Administrador"},headers=ana)
@@ -59,6 +59,7 @@ with TestClient(main.app) as c:
     r=c.patch("/api/usuarios/1",json={"nombre":"Hack"},headers=ana); t("T7c usuario modifica a otro usuario -> 403",r.status_code==403,str(r.status_code))
     r=c.patch("/api/usuarios/"+str(ana_id),json={"nombre":"Ana Editada"},headers=ana); t("T7d usuario modifica su propio nombre -> 200",r.status_code==200,str(r.status_code))
     r=c.patch("/api/usuarios/"+str(ana_id),json={"rol":"Editor"},headers=adm); t("T7e administrador cambia rol -> 200",r.status_code==200 and r.json()["rol"]=="Editor",str(r.status_code))
+    c.patch("/api/usuarios/"+str(ana_id),json={"rol":"Usuario"},headers=adm)
     carga,firma=tok.split(".")
     falso=auth._b64(json.dumps({"uid":1,"exp":int(time.time())+999}).encode())+"."+firma
     r=c.get("/api/imagenes/",headers={"Authorization":"Bearer "+falso}); t("T8 token con carga alterada (uid=1) -> 401",r.status_code==401,str(r.status_code))
@@ -88,5 +89,5 @@ with TestClient(main.app) as c:
     print("      eventos:",json.dumps(dict(sorted(acc.items())),ensure_ascii=False))
     t("T12b auditoria (admin) -> 200 con LOGIN, LOGIN_BLOQUEADO, ACCESO_DENEGADO, ARCHIVO_RECHAZADO, CAMBIO_ROL, CATEGORIA_CREADA",r.status_code==200 and all(any(e["accion"]==x for e in ev) for x in ["LOGIN","LOGIN_BLOQUEADO","ACCESO_DENEGADO","ARCHIVO_RECHAZADO","CAMBIO_ROL","CATEGORIA_CREADA"]))
     texto=json.dumps(ev)
-    t("T12c el registro no contiene contrasenas ni el token",all(x not in texto for x in ["claveSegura1","clave-vieja1","admin123","mala0",tok]))
+    t("T12c el registro no contiene contrasenas ni el token",all(x not in texto for x in ["claveSegura1","clave-vieja1","Uide.asu.123","mala0",tok]))
 print("\nRESULTADO: %d/%d comprobaciones correctas"%(sum(res),len(res)))

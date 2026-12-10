@@ -31,3 +31,16 @@ def requiere_admin(request:Request,usuario:Usuario=Depends(usuario_actual),sessi
 def denegar(session:Session,request:Request,usuario:Usuario,detalle:str):
     registrar(session,"ACCESO_DENEGADO","DENEGADO",correo=usuario.correo,usuario_id=usuario.id,recurso=request.method+" "+request.url.path,ip=ip_de(request),detalle=detalle)
     raise HTTPException(status_code=403,detail="No tienes permiso para esta acción")
+
+ROLES_VALIDOS=("Usuario","Editor","Administrador","Auditor")
+
+def requiere_roles(*roles_permitidos):
+    def validar(request:Request,usuario:Usuario=Depends(usuario_actual),session:Session=Depends(get_session)):
+        if usuario.rol not in roles_permitidos:
+            registrar(session,"ACCESO_DENEGADO","DENEGADO",correo=usuario.correo,usuario_id=usuario.id,recurso=request.method+" "+request.url.path,ip=ip_de(request),detalle="Rol "+usuario.rol+" sin permiso para este recurso")
+            raise HTTPException(status_code=403,detail="No tienes permiso para esta acción")
+        return usuario
+    return validar
+
+requiere_contenido=requiere_roles("Administrador","Editor")
+requiere_auditoria=requiere_roles("Administrador","Auditor")

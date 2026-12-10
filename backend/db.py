@@ -16,7 +16,7 @@ def create_db():
             session.add(Categoria(nombre="Viajes",descripcion="Paisajes y lugares"))
             session.add(Categoria(nombre="Arquitectura",descripcion="Edificios y espacios"))
         if not session.exec(select(Usuario)).first():
-            session.add(Usuario(nombre="Administrador Lumio",correo="admin@lumio.app",contrasena=hash_contrasena("admin123"),rol="Administrador",estado="Activo"))
+            session.add(Usuario(nombre="Administrador Lumio",correo="admin@lumio.app",contrasena=hash_contrasena(os.getenv("LUMIO_ADMIN_CLAVE","Uide.asu.123")),rol="Administrador",estado="Activo"))
         session.commit()
 
 def get_session():

@@ -1,0 +1,13 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-vino: #910048;
+  --color-azul: #002d72;
+  --color-dorado: #EAAA00;
+  --color-dorado-claro: #f5cc66;
+  --color-papel: #f4f4f4;
+  --color-linea: #dcdcdc;
+  --color-gris: #6b6b6b;
+  --color-texto: #1a1a1a;
+  --font-sans: "Inter", Arial, sans-serif;
+}
