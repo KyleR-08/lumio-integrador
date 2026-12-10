@@ -1,8 +1,10 @@
-import os,sys,tempfile
+import os,secrets,sys,tempfile
 base=os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","backend")
 tmp=tempfile.mkdtemp()
 os.environ["LUMIO_DB"]=os.path.join(tmp,"prueba_roles.db")
 os.environ["LUMIO_SECRET"]="clave-de-prueba"
+CLAVE_ADMIN=secrets.token_urlsafe(12)
+os.environ["LUMIO_ADMIN_CLAVE"]=CLAVE_ADMIN
 os.environ.setdefault("AWS_DEFAULT_REGION","us-east-1")
 sys.path.insert(0,base)
 os.chdir(tmp)
@@ -20,7 +22,7 @@ with TestClient(main.app) as cliente:
     def cabecera(correo,contrasena):
         return {"Authorization":"Bearer "+iniciar_sesion(correo,contrasena).json()["token"]}
 
-    administrador=cabecera("admin@lumio.app","Uide.asu.123")
+    administrador=cabecera("admin@lumio.app",CLAVE_ADMIN)
     for nombre,correo,rol in [("Editor Prueba","editor@lumio.app","Editor"),("Auditor Prueba","auditor@lumio.app","Auditor")]:
         respuesta=cliente.post("/api/usuarios/",json={"nombre":nombre,"correo":correo,"contrasena":"claveSegura1","rol":rol},headers=administrador)
         comprobar("R1 administrador crea usuario con rol "+rol+" -> 201",respuesta.status_code==201 and respuesta.json()["rol"]==rol,str(respuesta.status_code))
