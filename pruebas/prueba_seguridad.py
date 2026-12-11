@@ -1,6 +1,7 @@
 # Pruebas automáticas de los controles de seguridad de Lumio. Usan una base de datos temporal (no tocan lumio.db) y no llaman a S3.
 # Uso (desde la carpeta backend, con el entorno virtual activo): python ../pruebas/prueba_seguridad.py
 import hashlib,json,os,secrets,sys,tempfile,time
+from datetime import timedelta
 base=os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","backend")
 tmp=tempfile.mkdtemp()
 os.environ["LUMIO_DB"]=os.path.join(tmp,"prueba.db")
@@ -44,9 +45,8 @@ with TestClient(main.app) as c:
     t("T4 5 fallos -> 401 y el 6.o intento (aun con clave correcta) -> 429",codigos==[401]*5 and r6.status_code==429,str(codigos)+" luego "+str(r6.status_code))
     a=login("noexiste@lumio.app","x").json()["detail"]; b=login("antiguo@lumio.app","incorrecta").json()["detail"]
     t("T4b mismo mensaje para correo inexistente y clave incorrecta",a==b,a)
-    with Session(engine) as s:
-        for e in s.exec(select(EventoAuditoria).where(EventoAuditoria.accion=="LOGIN",EventoAuditoria.resultado=="FALLO",EventoAuditoria.correo=="admin@lumio.app")).all(): s.delete(e)
-        s.commit()
+    # el registro no se puede borrar (RS-10): se acorta la ventana para liberar la cuenta bloqueada
+    auth.VENTANA_BLOQUEO=timedelta(microseconds=1)
     r=c.post("/api/usuarios/registro",json={"nombre":"Ana Prueba","correo":"ana@lumio.app","contrasena":"corta"}); t("T5 registro con clave de 5 caracteres -> 400",r.status_code==400,r.json()["detail"])
     r=c.post("/api/usuarios/registro",json={"nombre":"Ana Prueba","correo":"ana@lumio.app","contrasena":"claveSegura1"}); t("T5b registro valido -> 201 con rol Usuario",r.status_code==201 and r.json()["rol"]=="Usuario",str(r.status_code))
     r=c.post("/api/usuarios/registro",json={"nombre":"Ana 2","correo":"ana@lumio.app","contrasena":"claveSegura1"}); t("T5c correo repetido -> mensaje generico",r.status_code==400 and "registrado" not in r.json()["detail"],r.json()["detail"])

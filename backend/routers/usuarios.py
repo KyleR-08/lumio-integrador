@@ -12,7 +12,7 @@ router=APIRouter(prefix="/usuarios",tags=["usuarios"])
 @router.post("/login",response_model=UsuarioSesion)
 def login_usuario(data:UsuarioLogin,request:Request,session:Session=Depends(get_session)):
     usuario=login(data.correo,data.contrasena,session,ip_de(request))
-    return UsuarioSesion(id=usuario.id,nombre=usuario.nombre,correo=usuario.correo,rol=usuario.rol,estado=usuario.estado,token=crear_token(usuario.id))
+    return UsuarioSesion(id=usuario.id,nombre=usuario.nombre,correo=usuario.correo,rol=usuario.rol,estado=usuario.estado,token=crear_token(usuario.id,usuario.contrasena))
 
 @router.post("/registro",response_model=UsuarioLeer,status_code=status.HTTP_201_CREATED)
 def registro_usuario(data:UsuarioRegistro,request:Request,session:Session=Depends(get_session)):
@@ -71,6 +71,12 @@ def update_usuario(usuario_id:int,data:UsuarioActualizar,request:Request,actual:
         raise HTTPException(status_code=404,detail="Usuario no encontrado")
     if "rol" in datos and datos["rol"] not in ROLES_VALIDOS:
         raise HTTPException(status_code=400,detail="Rol no válido")
+    if "correo" in datos:
+        # el correo identifica la cuenta al iniciar sesión: no puede repetirse
+        repetido=session.exec(select(Usuario).where(Usuario.correo==datos["correo"],Usuario.id!=usuario_id)).first()
+        if repetido:
+            registrar(session,"USUARIO_MODIFICADO","DENEGADO",correo=actual.correo,usuario_id=actual.id,recurso="usuario:"+str(usuario_id),ip=ip_de(request),detalle="Intento de usar el correo de otra cuenta")
+            raise HTTPException(status_code=400,detail="No se pudo actualizar con esos datos")
     rol_anterior=usuario.rol
     if "contrasena" in datos:
         validar_contrasena(datos["contrasena"])

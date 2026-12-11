@@ -35,6 +35,10 @@ class Guardado(SQLModel,table=True):
     imagen_id:int=Field(foreign_key="imagen.id",index=True)
     fecha_guardado:datetime=Field(default_factory=lambda:datetime.now(timezone.utc))
 
+class SelloAuditoria(SQLModel,table=True):
+    evento_id:int=Field(primary_key=True)
+    huella:str
+
 class EventoAuditoria(SQLModel,table=True):
     id:Optional[int]=Field(default=None,primary_key=True)
     fecha_hora:datetime=Field(default_factory=lambda:datetime.now(timezone.utc),index=True)

@@ -45,8 +45,12 @@ def _b64(datos:bytes):
 def _firmar(texto:str):
     return _b64(hmac.new(CLAVE,texto.encode(),hashlib.sha256).digest())
 
-def crear_token(usuario_id:int):
-    carga=_b64(json.dumps({"uid":usuario_id,"exp":int(time.time())+DURACION_TOKEN}).encode())
+# la sesión queda ligada a la contraseña vigente: al cambiarla, los tokens anteriores dejan de valer
+def version_clave(guardado:str):
+    return hashlib.sha256(guardado.encode()).hexdigest()[:16]
+
+def crear_token(usuario_id:int,clave_guardada:str):
+    carga=_b64(json.dumps({"uid":usuario_id,"ver":version_clave(clave_guardada),"exp":int(time.time())+DURACION_TOKEN}).encode())
     return carga+"."+_firmar(carga)
 
 def leer_token(token:str):
@@ -57,7 +61,7 @@ def leer_token(token:str):
         datos=json.loads(base64.urlsafe_b64decode(carga+"="*(-len(carga)%4)))
         if datos["exp"]<time.time():
             return None
-        return int(datos["uid"])
+        return int(datos["uid"]),datos.get("ver","")
     except Exception:
         return None
 

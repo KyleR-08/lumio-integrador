@@ -5,6 +5,7 @@ from sqlmodel import Session,SQLModel,select
 from db import get_session
 from models import EventoAuditoria,Usuario
 from permisos import requiere_auditoria
+from auditoria import verificar_integridad
 
 router=APIRouter(prefix="/auditoria",tags=["auditoria"])
 
@@ -18,6 +19,10 @@ class EventoLeer(SQLModel):
     recurso:str
     ip:str
     detalle:str
+
+@router.get("/integridad")
+def get_integridad(actual:Usuario=Depends(requiere_auditoria),session:Session=Depends(get_session)):
+    return verificar_integridad(session)
 
 @router.get("/",response_model=list[EventoLeer])
 def get_eventos(accion:Optional[str]=None,resultado:Optional[str]=None,limite:int=100,actual:Usuario=Depends(requiere_auditoria),session:Session=Depends(get_session)):

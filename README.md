@@ -24,7 +24,7 @@ Los permisos se validan en el servidor (`backend/permisos.py`), no solo en el fr
   - atomos, moleculas, organismos, paginas
   - roles.js: enlaces y página inicial por rol
   - api.js: dirección de la API y función pedir (agrega el token)
-- pruebas/: pruebas automáticas de roles (25) y controles de seguridad (31).
+- pruebas/: pruebas automáticas de roles (25) y controles de seguridad (31) y de la Fase 4 de Seguridad (11).
 
 ## Clonar el repositorio
 
@@ -64,6 +64,7 @@ Desde la carpeta backend, con el entorno virtual activo:
 ```
 python ../pruebas/prueba_roles.py
 python ../pruebas/prueba_seguridad.py
+python ../pruebas/prueba_fase4.py
 ```
 
 Usan una base temporal y no llaman a S3.

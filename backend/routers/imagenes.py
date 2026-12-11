@@ -3,7 +3,7 @@ from fastapi import APIRouter,Depends,HTTPException,Request,status,UploadFile,Fi
 from sqlmodel import Session,select
 from db import get_session
 from models import Imagen,Categoria,Usuario,Guardado
-from storage import guardar_archivo,borrar_archivo
+from storage import guardar_archivo,borrar_archivo,url_temporal
 from auditoria import registrar
 from permisos import usuario_actual,denegar,ip_de
 from schemas.imagen import ImagenActualizar,ImagenLeer
@@ -21,10 +21,12 @@ def armar(imagen:Imagen):
         usuario_id=imagen.usuario_id,
         categoria_nombre=imagen.categoria.nombre,
         usuario_nombre=imagen.usuario.nombre,
-        url=imagen.url
+        url=url_temporal(imagen.nombre_archivo)
     )
 
 def puede_modificar(actual:Usuario,imagen:Imagen):
+    if actual.rol=="Auditor":
+        return False
     return actual.rol in ("Administrador","Editor") or imagen.usuario_id==actual.id
 
 @router.get("/",response_model=list[ImagenLeer])

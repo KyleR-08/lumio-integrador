@@ -2,7 +2,7 @@ from fastapi import Depends,HTTPException,Request
 from sqlmodel import Session
 from db import get_session
 from models import Usuario
-from auth import leer_token
+from auth import leer_token,version_clave
 from auditoria import registrar
 
 # CS-04 / CS-05: autorización validada en el servidor (token firmado + rol), no solo en el navegador
@@ -14,9 +14,11 @@ def usuario_actual(request:Request,session:Session=Depends(get_session)):
     cabecera=request.headers.get("Authorization","")
     usuario=None
     if cabecera.startswith("Bearer "):
-        usuario_id=leer_token(cabecera[7:])
-        if usuario_id:
-            usuario=session.get(Usuario,usuario_id)
+        datos=leer_token(cabecera[7:])
+        if datos:
+            usuario=session.get(Usuario,datos[0])
+            if usuario and datos[1]!=version_clave(usuario.contrasena):
+                usuario=None
     if not usuario or usuario.estado!="Activo":
         registrar(session,"ACCESO_DENEGADO","DENEGADO",recurso=request.method+" "+request.url.path,ip=ip_de(request),detalle="Sin sesión válida")
         raise HTTPException(status_code=401,detail="Sesión no válida o vencida")
