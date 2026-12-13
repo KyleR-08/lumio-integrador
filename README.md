@@ -4,6 +4,8 @@ Proyecto Integrador final. Programación Web, UIDE.
 
 Integrantes: Kyle Reinoso, Ariel Esparza y Alejandro Zambrano.
 
+**Manual técnico:** [docs/Manual_Tecnico_Lumio.pdf](docs/Manual_Tecnico_Lumio.pdf)
+
 Lumio es una galería de imágenes con frontend en React y Tailwind (Vite) publicado en Amazon S3, y una API FastAPI con SQLite que corre en una instancia EC2. Las imágenes se guardan en el bucket `lumio-imagenes-uide`.
 
 ## Roles
